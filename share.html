@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Camdic4U – Shared Decks / 공유 단어장</title>
+<meta name="description" content="Share and download Camdic4U vocabulary JSON decks with other users.">
+<link rel="icon" type="image/png" href="icon.png">
+<link rel="apple-touch-icon" href="icon.png">
+<style>
+  :root {
+    --primary: #1565C0;
+    --primary-dark: #0D47A1;
+    --bg: #F5F7FA;
+    --card: #FFFFFF;
+    --text: #1F2937;
+    --muted: #6B7280;
+    --border: #E5E7EB;
+    --danger: #DC2626;
+  }
+  /* 패널/모달 내부는 다크 테마 — CSS 변수를 스코프별로 재정의 */
+  .panel, .auth-bar, .modal {
+    --card: #1B2740;
+    --card-2: #22314B;
+    --input: #0E1626;
+    --text: #E8EDF5;
+    --muted: #93A1B5;
+    --border: #2A3850;
+    --accent: #93C5FD;
+    --primary: #2563EB;
+    --primary-soft: #3B82F6;
+    --danger: #F87171;
+    color: var(--text);
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Malgun Gothic", "Apple SD Gothic Neo", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.6;
+  }
+  .container { max-width: 760px; margin: 0 auto; padding: 40px 24px 64px; }
+  .back { display: inline-block; margin-bottom: 24px; font-size: .88rem; color: var(--primary); text-decoration: none; }
+  h1 { font-size: 1.6rem; font-weight: 700; color: var(--primary-dark); margin-bottom: 8px; }
+  .subtitle { font-size: .92rem; color: var(--muted); margin-bottom: 28px; }
+  .panel {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 22px 22px 24px;
+    margin-bottom: 22px;
+  }
+  .panel h2 { font-size: 1.05rem; font-weight: 700; color: var(--accent); margin-bottom: 14px; }
+  .panel h2 .en { font-weight: 500; color: var(--muted); font-size: .85rem; }
+  .btn {
+    display: inline-block;
+    padding: 9px 18px;
+    border-radius: 8px;
+    border: 1px solid var(--primary);
+    background: var(--primary);
+    color: #fff;
+    font-size: .88rem;
+    font-weight: 600;
+    cursor: pointer;
+    text-decoration: none;
+    font-family: inherit;
+    transition: background .15s ease, border-color .15s ease;
+  }
+  .btn:hover:not(:disabled) { background: var(--primary-soft); border-color: var(--primary-soft); }
+  .btn.secondary {
+    background: transparent; color: var(--accent); border-color: var(--border);
+  }
+  .btn.secondary:hover:not(:disabled) {
+    border-color: var(--primary-soft); background: rgba(59, 130, 246, .12); color: #fff;
+  }
+  .btn.ghost { background: transparent; color: var(--muted); border-color: var(--border); }
+  .btn.ghost:hover:not(:disabled) { color: var(--text); border-color: var(--muted); }
+  .btn.danger {
+    background: transparent; color: var(--danger);
+    border-color: rgba(248, 113, 113, .4);
+  }
+  .btn.danger:hover:not(:disabled) {
+    background: rgba(248, 113, 113, .12); border-color: var(--danger);
+  }
+  .btn:disabled { opacity: .5; cursor: not-allowed; }
+  .btn.small { padding: 6px 12px; font-size: .8rem; }
+  .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+  .spacer { flex: 1; }
+  .muted { color: var(--muted); font-size: .85rem; }
+  .en { color: var(--muted); }
+
+  /* auth bar */
+  .auth-bar {
+    display: flex; flex-wrap: wrap; gap: 10px; align-items: center;
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 12px; padding: 14px 18px; margin-bottom: 22px;
+  }
+  .user-chip {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: rgba(255, 255, 255, .08); border-radius: 999px;
+    padding: 5px 14px; font-size: .85rem; font-weight: 600; color: var(--text);
+  }
+
+  /* forms */
+  label.field { display: block; font-size: .85rem; font-weight: 600; margin: 14px 0 5px; }
+  label.field .en { font-weight: 400; color: var(--muted); }
+  input[type="text"], input[type="email"], input[type="password"], select, textarea {
+    width: 100%; padding: 9px 12px; border: 1px solid var(--border);
+    border-radius: 8px; font-size: .9rem; font-family: inherit;
+    background: var(--input); color: var(--text);
+  }
+  input:focus, select:focus, textarea:focus {
+    outline: 2px solid rgba(59, 130, 246, .5); border-color: var(--primary-soft);
+  }
+  textarea { resize: vertical; min-height: 70px; }
+  .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0 14px; }
+  @media (max-width: 560px) { .form-grid { grid-template-columns: 1fr; } }
+
+  .file-drop {
+    border: 2px dashed var(--border); border-radius: 10px;
+    padding: 26px 18px; text-align: center; cursor: pointer;
+    background: rgba(255, 255, 255, .02); transition: border-color .15s, background .15s;
+  }
+  .file-drop:hover, .file-drop.dragover {
+    border-color: var(--primary-soft); background: rgba(59, 130, 246, .08);
+  }
+  .file-drop .big { font-size: 1.6rem; }
+  .preview-box {
+    margin-top: 14px; border: 1px solid var(--border); border-radius: 10px;
+    padding: 12px 16px; background: var(--input); font-size: .85rem;
+    display: none;
+  }
+  .preview-box.show { display: block; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  .chip {
+    background: rgba(59, 130, 246, .16); color: var(--accent);
+    border-radius: 999px; padding: 3px 12px; font-size: .78rem; font-weight: 600;
+  }
+
+  /* deck list */
+  .toolbar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 14px; }
+  .toolbar select { width: auto; padding: 7px 10px; font-size: .85rem; }
+  .deck-grid { display: grid; gap: 12px; }
+  .deck-card {
+    background: var(--card-2); border: 1px solid var(--border); border-radius: 12px;
+    padding: 16px 18px; cursor: pointer; transition: box-shadow .15s, border-color .15s;
+  }
+  .deck-card:hover { border-color: var(--primary-soft); box-shadow: 0 4px 14px rgba(0, 0, 0, .4); }
+  .deck-card h3 { font-size: .98rem; font-weight: 700; color: var(--accent); margin-bottom: 4px; word-break: break-word; }
+  .deck-card .desc { font-size: .85rem; color: var(--muted); margin-bottom: 8px;
+    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .deck-meta { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; font-size: .78rem; color: var(--muted); }
+  .badge {
+    background: rgba(56, 189, 248, .15); color: #7DD3FC; border-radius: 6px;
+    padding: 2px 8px; font-size: .75rem; font-weight: 700;
+  }
+  .empty { text-align: center; padding: 36px 0; color: var(--muted); font-size: .9rem; }
+
+  /* modal */
+  .modal-backdrop {
+    position: fixed; inset: 0; background: rgba(15,23,42,.45);
+    display: flex; align-items: center; justify-content: center; padding: 20px; z-index: 50;
+  }
+  .modal {
+    background: var(--card); border: 1px solid var(--border); border-radius: 14px;
+    max-width: 560px; width: 100%;
+    max-height: 85vh; overflow-y: auto; padding: 26px 26px 24px;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, .5);
+  }
+  .modal h2 { font-size: 1.15rem; font-weight: 700; color: var(--accent); margin-bottom: 6px; word-break: break-word; }
+  .modal .close { float: right; cursor: pointer; color: var(--muted); font-size: 1.2rem; border: none; background: none; }
+  .modal .desc-full { font-size: .9rem; white-space: pre-wrap; margin: 12px 0; }
+  .modal .actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
+
+  /* toast */
+  .toast {
+    position: fixed; left: 50%; bottom: 28px; transform: translateX(-50%);
+    background: #020617; color: #fff; padding: 11px 20px; border-radius: 10px;
+    font-size: .86rem; z-index: 100; box-shadow: 0 8px 24px rgba(0,0,0,.5);
+    border: 1px solid var(--border);
+    max-width: 90vw; text-align: center;
+  }
+  .toast.error { background: #3F1D1D; border-color: rgba(248, 113, 113, .4); }
+  .toast .en { display: block; font-size: .76rem; opacity: .75; }
+  .hidden { display: none !important; }
+  .note { font-size: .82rem; color: var(--muted); margin-top: 10px; }
+  a { color: var(--primary); }
+  .panel a, .auth-bar a, .modal a { color: var(--accent); }
+</style>
+</head>
+<body>
+<div class="container">
+
+<a class="back" href="index.html">&larr; Back to Camdic4U</a>
+
+<h1>Shared Decks / 공유 단어장</h1>
+<p class="subtitle">
+  Upload vocabulary JSON files exported from Camdic4U and download decks shared by other users.
+  <br>Camdic4U에서 내보낸 단어장 JSON을 업로드하고, 다른 사용자가 공유한 단어장을 다운로드하세요.
+</p>
+
+<div class="auth-bar" id="authBar">
+  <span class="muted" id="authStatus">Checking sign-in… / 로그인 확인 중…</span>
+  <span class="spacer"></span>
+  <span id="authActions"></span>
+</div>
+
+<section class="panel hidden" id="authPanel">
+  <h2>Sign in / 로그인</h2>
+  <div class="row">
+    <button class="btn secondary" id="googleBtn" type="button">Continue with Google</button>
+  </div>
+  <div class="row" style="margin-top:14px;">
+    <button class="btn ghost small" id="modeToggle" type="button">Need an account? Sign up / 계정이 없나요? 회원가입</button>
+  </div>
+  <form id="emailForm" style="margin-top:6px;">
+    <label class="field" for="email">Email / 이메일</label>
+    <input type="email" id="email" required autocomplete="email">
+    <label class="field" for="password">Password / 비밀번호</label>
+    <input type="password" id="password" required minlength="6" autocomplete="current-password">
+    <div class="row" style="margin-top:14px;">
+      <button class="btn" id="emailSubmit" type="submit">Sign in / 로그인</button>
+      <button class="btn ghost small" id="resetBtn" type="button">Forgot password? / 비밀번호 찾기</button>
+    </div>
+    <p class="note" id="authNote"></p>
+  </form>
+</section>
+
+<section class="panel" id="uploadPanel">
+  <h2>Upload a deck / 단어장 업로드</h2>
+  <p class="muted" style="margin-bottom:6px;">
+    Export a JSON file in Camdic4U (Vocabulary → Backup/Share) and choose it here. Only files generated by the app are accepted.
+    <br>Camdic4U에서 백업/공유 JSON을 내보낸 뒤 선택하세요. 앱에서 생성된 파일만 업로드할 수 있습니다.
+  </p>
+  <div class="file-drop" id="fileDrop">
+    <div class="big">&#128196;</div>
+    <div><strong>Choose JSON file / JSON 파일 선택</strong></div>
+    <div class="muted" style="margin-top:4px;">or drag &amp; drop here / 또는 여기에 끌어다 놓으세요</div>
+    <input type="file" id="fileInput" accept=".json,application/json" class="hidden">
+  </div>
+  <div class="preview-box" id="previewBox"></div>
+  <form id="uploadForm" class="hidden">
+    <label class="field" for="title">Title / 제목</label>
+    <input type="text" id="title" maxlength="100" required>
+    <label class="field" for="description">Description <span class="en">(optional / 선택)</span></label>
+    <textarea id="description" maxlength="1000" placeholder="What does this deck cover? / 어떤 단어장이인가요?"></textarea>
+    <div class="form-grid">
+      <div>
+        <label class="field" for="srcLang">Source language / 원본 언어</label>
+        <select id="srcLang"><option value="">—</option></select>
+      </div>
+      <div>
+        <label class="field" for="tgtLang">Target language / 학습 언어</label>
+        <select id="tgtLang"><option value="">—</option></select>
+      </div>
+    </div>
+    <div class="row" style="margin-top:18px;">
+      <button class="btn" id="uploadBtn" type="submit">Upload / 업로드</button>
+      <span class="muted" id="uploadHint"></span>
+    </div>
+    <p class="note">Uploads require sign-in. Files are stored as-is; please do not upload personal or illegal content.
+      <br>업로드에는 로그인이 필요합니다. 개인정보나 불법 자료는 올리지 말아 주세요.</p>
+  </form>
+</section>
+
+<section class="panel hidden" id="minePanel">
+  <h2>My uploads / 내 업로드</h2>
+  <div class="deck-grid" id="mineList"></div>
+</section>
+
+<section class="panel" id="browsePanel">
+  <h2>Browse decks / 단어장 둘러보기</h2>
+  <div class="toolbar">
+    <select id="sortSelect">
+      <option value="new">Newest / 최신순</option>
+      <option value="dl">Most downloaded / 다운로드순</option>
+    </select>
+    <span class="muted" id="deckCount"></span>
+    <span class="spacer"></span>
+    <button class="btn ghost small" id="refreshBtn" type="button">Refresh / 새로고침</button>
+  </div>
+  <div class="deck-grid" id="deckList"></div>
+  <div class="empty hidden" id="emptyMsg">No decks yet — be the first to upload! / 아직 단어장이 없습니다. 첫 업로드를 해보세요!</div>
+  <div class="row" style="margin-top:16px; justify-content:center;">
+    <button class="btn secondary hidden" id="loadMoreBtn" type="button">Load more / 더 보기</button>
+  </div>
+</section>
+
+<p class="note" style="text-align:center; margin-top:30px;">
+  Found illegal or inappropriate content? Use the Report button on the deck, or contact
+  <a href="mailto:camdic4u.support@gmail.com">camdic4u.support@gmail.com</a>.
+  <br>불법·부적절 자료를 발견하면 해당 단어장의 신고 버튼 또는 위 이메일로 알려주세요.
+</p>
+
+</div>
+
+<div class="modal-backdrop hidden" id="detailModal">
+  <div class="modal">
+    <button class="close" id="modalClose" type="button" aria-label="Close">&times;</button>
+    <h2 id="mTitle"></h2>
+    <div class="deck-meta" id="mMeta"></div>
+    <p class="desc-full" id="mDesc"></p>
+    <div class="chips" id="mChips"></div>
+    <div class="actions">
+      <button class="btn" id="mDownload" type="button">Download / 다운로드</button>
+      <button class="btn secondary" id="mReport" type="button">Report / 신고</button>
+      <button class="btn danger hidden" id="mDelete" type="button">Delete / 삭제</button>
+    </div>
+    <p class="note" id="mNote"></p>
+  </div>
+</div>
+
+<script src="firebase-config.js"></script>
+<script type="module" src="share-app.js"></script>
+</body>
+</html>

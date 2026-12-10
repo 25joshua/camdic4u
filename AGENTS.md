@@ -12,6 +12,9 @@
 - `privacy.html` — 개인정보처리방침 (한/영 병기, 제3자 SDK/서비스 표 포함).
 - `terms.html` — 서비스 약관.
 - `model_fallbacks.json` — 앱이 런타임에 fetch하는 원격 모델 폴백 목록. 프로바이더별 모델명 배열 (`gemini`, `groq`).
+- `share.html` + `share-app.js` — 사용자 공유 단어장 허브. Firebase(Auth+Firestore+Storage) 사용, CDN 모듈 로드, 빌드 없음.
+- `firebase-config.js` — Firebase 웹 앱 config. `appId`는 웹 앱 전용 값 필요 (콘솔에서 웹 앱 등록 후 채움).
+- `firebase/firestore.rules` — 보안 규칙 원본. Firebase 콘솔에 붙여넣어 적용. (Storage 미사용 — Spark 무료 플랜)
 - `icon.png` — 앱 아이콘 (랜딩 페이지에서 참조).
 
 **Operational Commands:**
@@ -28,6 +31,8 @@
 - `model_fallbacks.json`의 JSON 스키마(`{"<provider>": ["<model>", ...]}`)는 앱이 파싱하는 계약이다. 구조 변경 시 앱 호환성을 먼저 확인한다.
 - Google Search Console verification meta 태그(`index.html` head)를 제거하지 않는다.
 - YouTube 임베드는 `youtube-nocookie.com` 도메인을 유지한다.
+- 공유 허브는 Firebase 프로젝트 `gen-lang-client-0102925085`(앱과 동일 프로젝트)를 사용한다. 앱의 Crashlytics에는 영향 없음. 새 서비스를 끄거나 규칙을 전면 개방하지 않는다.
+- 업로드는 로그인 필수, 다운로드/열람은 공개. `decks`/`deckFiles` 컬렉션 문서는 `status == 'published'`만 공개 읽기. JSON 원문은 `deckFiles/{deckId}.content`에 저장 (Firestore 1MiB 문서 제한 때문에 업로드 상한 800KB).
 
 **Do's:**
 

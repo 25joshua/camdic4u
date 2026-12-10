@@ -1,0 +1,74 @@
+rules_version = '2';
+// Camdic4U 공유 단어장 — Firestore 보안 규칙 (Spark 무료 플랜, Storage 미사용)
+// Firebase Console → Firestore Database → 규칙 탭에 붙여넣으세요.
+//
+// 구조:
+//   decks/{deckId}     — 메타데이터 (제목, 작성자, 통계). 목록/검색용.
+//   deckFiles/{deckId} — JSON 원문(content 문자열). 다운로드 시에만 읽음.
+//   reports/{id}       — 신고 내역. 관리자만 콘솔에서 열람.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    match /decks/{deckId} {
+      // 공개 열람: status == 'published' 인 문서만 읽기 가능.
+      // 클라이언트 쿼리도 반드시 where('status','==','published') 를 포함해야 함.
+      allow read: if resource.data.status == 'published';
+
+      // 업로드: 로그인 필요 + 작성자는 본인 uid + 초기 카운터/상태 고정.
+      // content 필드는 decks 문서에 두지 않는다 (deckFiles 컬렉션 사용).
+      allow create: if request.auth != null
+        && request.resource.data.authorUid == request.auth.uid
+        && request.resource.data.status == 'published'
+        && request.resource.data.downloadCount == 0
+        && request.resource.data.reportCount == 0
+        && !request.resource.data.keys().hasAny(['content']);
+
+      allow update: if
+        // 누구나(비로그인 포함): downloadCount 정확히 +1 만 허용
+        (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['downloadCount'])
+          && request.resource.data.downloadCount == resource.data.downloadCount + 1)
+        ||
+        // 로그인 사용자: reportCount 정확히 +1 만 허용
+        (request.auth != null
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['reportCount'])
+          && request.resource.data.reportCount == resource.data.reportCount + 1)
+        ||
+        // 작성자 본인: 표시용 필드와 status 만 수정 가능
+        (request.auth != null
+          && resource.data.authorUid == request.auth.uid
+          && request.resource.data.diff(resource.data).affectedKeys()
+             .hasOnly(['title', 'description', 'sourceLanguage', 'targetLanguage', 'status']));
+
+      // 삭제: 작성자 본인만
+      allow delete: if request.auth != null
+        && resource.data.authorUid == request.auth.uid;
+    }
+
+    match /deckFiles/{deckId} {
+      // 공개 읽기: published 상태의 본문만 (목록 쿼리는 이 컬렉션을 읽지 않음)
+      allow read: if resource.data.status == 'published';
+
+      // 생성: 로그인 + 본인 uid + 본문 크기 제한 +
+      //      같은 id의 decks 문서가 본인 소유로 존재해야 함 (고아 문서 방지)
+      allow create: if request.auth != null
+        && request.resource.data.authorUid == request.auth.uid
+        && request.resource.data.status == 'published'
+        && request.resource.data.content is string
+        && request.resource.data.content.size() < 900000
+        && get(/databases/$(database)/documents/decks/$(deckId)).data.authorUid
+             == request.auth.uid;
+
+      // 수정/삭제: 작성자 본인만
+      allow update, delete: if request.auth != null
+        && resource.data.authorUid == request.auth.uid;
+    }
+
+    // 신고 내역: 생성만 가능, 열람/수정/삭제는 Firebase 콘솔(관리자)만.
+    match /reports/{reportId} {
+      allow read, update, delete: if false;
+      allow create: if request.auth != null
+        && request.resource.data.reporterUid == request.auth.uid
+        && request.resource.data.deckId is string;
+    }
+  }
+}
