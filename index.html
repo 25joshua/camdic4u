@@ -27,10 +27,30 @@
   }
   .container { max-width: 720px; margin: 0 auto; padding: 0 24px; }
   header {
+    position: relative;
     background: linear-gradient(135deg, var(--primary), var(--primary-dark));
     color: #fff;
     padding: 64px 0 56px;
     text-align: center;
+  }
+  .share-fab {
+    position: absolute;
+    top: 18px;
+    right: max(24px, calc(50% - 336px));
+    padding: 8px 16px;
+    border-radius: 999px;
+    background: #1F2937;
+    border: 1px solid rgba(255, 255, 255, .18);
+    color: #fff;
+    text-decoration: none;
+    font-size: .8rem;
+    font-weight: 600;
+    letter-spacing: .3px;
+    transition: border-color .15s ease, background .15s ease;
+  }
+  .share-fab:hover {
+    background: #111827;
+    border-color: rgba(255, 255, 255, .85);
   }
   header img {
     width: 96px; height: 96px;
@@ -42,31 +62,125 @@
   header p.tagline { margin-top: 8px; font-size: 1.05rem; opacity: .92; }
   .section { padding: 48px 0; }
   .section h2 { font-size: 1.25rem; font-weight: 700; margin-bottom: 20px; color: var(--primary-dark); }
-  .features { display: grid; gap: 14px; }
-  .feature {
-    background: var(--card);
+  .features {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 14px;
+  }
+  .acc-head {
+    display: flex; align-items: center; justify-content: space-between;
+    cursor: pointer; list-style: none; user-select: none;
+    padding: 10px 14px;
+    margin: -10px -14px;
+    border-radius: 10px;
+    transition: background .15s ease;
+  }
+  .acc-head:hover { background: rgba(21, 101, 192, .07); }
+  .acc-head:hover .acc-arrow { border-color: var(--primary); }
+  .acc-head::-webkit-details-marker { display: none; }
+  .acc-head h2 { margin: 0; transition: color .15s ease; }
+  .acc-head:hover h2 { color: var(--primary); }
+  .acc-arrow {
+    width: 8px; height: 8px; flex: none;
+    border: solid var(--muted); border-width: 0 2px 2px 0;
+    transform: rotate(45deg);
+    transition: transform .2s ease;
+  }
+  details[open] > .acc-head .acc-arrow { transform: rotate(225deg); }
+  .acc-body {
+    display: grid; grid-template-rows: 0fr;
+    transition: grid-template-rows .3s ease;
+  }
+  .acc-body > .acc-pad { overflow: hidden; min-height: 0; }
+  details[open] > .acc-body { grid-template-rows: 1fr; }
+  .acc-pad { padding-top: 18px; }
+  .acc-pad .video-sub:first-child { margin-top: 0; }
+  .acc-list { padding-left: 22px; margin: 14px 0 6px; }
+  .acc-list li { font-size: .9rem; margin-bottom: 8px; }
+  .acc-list strong { color: var(--primary-dark); }
+  .lang-toggle { display: flex; gap: 6px; margin-bottom: 20px; }
+  .lang-btn {
+    padding: 6px 16px;
+    border-radius: 999px;
     border: 1px solid var(--border);
+    background: #fff;
+    color: var(--muted);
+    font-size: .82rem;
+    font-weight: 600;
+    font-family: inherit;
+    cursor: pointer;
+    transition: background .15s ease, border-color .15s ease, color .15s ease;
+  }
+  .lang-btn.active { background: var(--primary); border-color: var(--primary); color: #fff; }
+  .lang-btn:not(.active):hover { border-color: var(--primary); color: var(--primary); }
+  #feat-i18n .l-ko { display: none; }
+  #feat-i18n.lang-ko .l-en { display: none; }
+  #feat-i18n.lang-ko .l-ko { display: inline; }
+  .feature {
+    background: rgba(17, 24, 39, .78);
+    border: 1px solid rgba(255, 255, 255, .08);
     border-radius: 12px;
     padding: 18px 20px;
     display: flex;
     gap: 14px;
     align-items: flex-start;
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
   }
-  .feature .icon { font-size: 1.4rem; line-height: 1.4; }
-  .feature h3 { font-size: .98rem; font-weight: 600; margin-bottom: 2px; }
-  .feature p { font-size: .88rem; color: var(--muted); }
+  .feature .icon {
+    font-size: 1.4rem; line-height: 1.4;
+    filter: drop-shadow(0 1px 2px rgba(0,0,0,.35));
+  }
+  .feature h3 { font-size: .98rem; font-weight: 600; margin-bottom: 2px; color: #F3F4F6; }
+  .feature p { font-size: .88rem; color: #9CA3AF; }
   .links { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 8px; }
+  .section.center { text-align: center; }
+  .section.center .links { justify-content: center; }
   .links a {
     display: inline-block;
     padding: 10px 20px;
     border-radius: 8px;
-    background: var(--primary);
-    color: #fff;
+    background: rgba(17, 24, 39, .78);
+    border: 1px solid rgba(255, 255, 255, .08);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+    color: #F3F4F6;
     text-decoration: none;
     font-size: .92rem;
     font-weight: 600;
+    transition: background .15s ease, border-color .15s ease;
+  }
+  .links a:hover {
+    background: rgba(17, 24, 39, .9);
+    border-color: rgba(255, 255, 255, .3);
   }
   .links a.secondary { background: #fff; color: var(--primary); border: 1px solid var(--primary); }
+  .video-sub {
+    font-size: 1.05rem; font-weight: 700; color: var(--primary-dark);
+    margin: 30px 0 16px;
+  }
+  .video-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 300px));
+    gap: 24px;
+    justify-content: center;
+  }
+  .video-item { text-align: center; }
+  .phone-frame {
+    position: relative;
+    width: 100%;
+    max-width: 300px;
+    aspect-ratio: 9/16;
+    margin: 0 auto;
+    border-radius: 16px;
+    overflow: hidden;
+    box-shadow: 0 8px 24px rgba(0,0,0,.18);
+    background: #000;
+  }
+  .phone-frame iframe {
+    position: absolute; inset: 0; width: 100%; height: 100%; border: 0;
+  }
+  .video-cap { margin-top: 12px; font-size: .85rem; }
   footer {
     border-top: 1px solid var(--border);
     padding: 28px 0;
@@ -80,6 +194,7 @@
 <body>
 
 <header>
+  <a class="share-fab" href="share.html">Shared Decks / 공유 단어장</a>
   <div class="container">
     <img src="icon.png" alt="Camdic4U app icon">
     <h1>Camdic4U</h1>
@@ -89,76 +204,234 @@
 
 <main class="container">
 
-  <section class="section">
-    <h2>About / 소개</h2>
-    <p style="font-size:.95rem;">
-      Camdic4U는 카메라로 찍은 글자 속 단어를 바로 사전처럼 조회하고,
-      뜻을 저장해 복습까지 이어가는 모바일 학습 앱입니다.
-      <br><br>
-      Camdic4U is a mobile app that turns any photographed text into a
-      personal dictionary. Look up words in context, save meanings to your
-      vocabulary, and review them with spaced repetition.
-    </p>
-  </section>
+  <details class="section acc">
+    <summary class="acc-head">
+      <h2>About / 소개</h2>
+      <span class="acc-arrow"></span>
+    </summary>
+    <div class="acc-body"><div class="acc-pad">
+      <p style="font-size:.95rem;">
+        Camdic4U turns any photographed text into a personal dictionary and
+        vocabulary trainer. It is not just a dictionary — it shows the meaning
+        a word carries <em>in context</em>, saves it to your wordbook, and
+        brings it back through spaced-repetition review.
+      </p>
+      <p style="font-size:.95rem;">
+        Camdic4U는 카메라로 찍은 글자 속 단어를 사전처럼 바로 조회하고,
+        문장 안에서 쓰인 의미를 단어장에 저장해 SRS 복습까지 이어가는
+        모바일 학습 앱입니다.
+      </p>
+      <ul class="acc-list">
+        <li><strong>Contextual AI dictionary</strong> — the sense that fits the sentence, plus usage, base form, pronunciation, synonyms and antonyms</li>
+        <li><strong>3 dictionary providers</strong> — a keyless free dictionary, or bring your own free API key from Google AI Studio or Groq</li>
+        <li><strong>On-device OCR</strong> — camera, gallery, and PDF text recognition powered by Google ML Kit</li>
+        <li><strong>Full study suite</strong> — SRS review, quizzes, stroke-order writing (Chinese), AI story cards, pronunciation practice</li>
+        <li><strong>Private by design</strong> — no account required; all vocabulary stays on your device</li>
+        <li><strong>11 languages</strong> — Korean, English, Chinese, Japanese, Spanish, French, German, Portuguese, Hindi, Indonesian, Vietnamese</li>
+      </ul>
+      <p class="note" style="margin-top:14px;">
+        An optional one-time purchase (premium_unlock) unlocks unlimited
+        lookups — every provider shares 50 free lookups to start.
+        / 모든 사전이 무료 조회 50회를 공유하며, 선택적 1회 인앱 결제로 무제한 이용이 가능합니다.
+      </p>
+    </div></div>
+  </details>
 
-  <section class="section">
-    <h2>Features / 주요 기능</h2>
-    <div class="features">
-      <div class="feature">
-        <div class="icon">&#128247;</div>
-        <div>
-          <h3>OCR text recognition</h3>
-          <p>Photograph signs, menus, books, or documents — text is recognized on-device.</p>
+  <details class="section acc">
+    <summary class="acc-head">
+      <h2>Features / 주요 기능</h2>
+      <span class="acc-arrow"></span>
+    </summary>
+    <div class="acc-body"><div class="acc-pad" id="feat-i18n">
+
+      <div class="lang-toggle" role="group" aria-label="Language / 언어">
+        <button type="button" class="lang-btn active" data-set="en">English</button>
+        <button type="button" class="lang-btn" data-set="ko">한국어</button>
+      </div>
+
+      <h3 class="video-sub"><span class="l-en">Camera &amp; Dictionary</span><span class="l-ko">카메라 &amp; 사전</span></h3>
+      <div class="features">
+        <div class="feature">
+          <div class="icon">&#128247;</div>
+          <div>
+            <h3><span class="l-en">On-device OCR</span><span class="l-ko">온디바이스 OCR</span></h3>
+            <p><span class="l-en">Camera, gallery, or PDF import — text is recognized on-device by Google ML Kit, with tappable word boxes overlaid on the image. Drag to select phrases and look up idioms; Chinese text is segmented into words automatically.</span><span class="l-ko">카메라, 갤러리, PDF 불러오기 — Google ML Kit이 기기에서 직접 텍스트를 인식하고, 이미지 위에 탭 가능한 단어 박스를 표시합니다. 드래그로 구문을 선택해 숙어를 조회할 수 있고, 중국어는 자동으로 단어 단위로 분절됩니다.</span></p>
+          </div>
+        </div>
+        <div class="feature">
+          <div class="icon">&#128214;</div>
+          <div>
+            <h3><span class="l-en">Contextual meaning lookup</span><span class="l-ko">문맥 의미 조회</span></h3>
+            <p><span class="l-en">Tap any word to get the meaning it carries in that sentence — grammatical usage, dictionary base form, pronunciation (pinyin, kana, or IPA), synonyms and antonyms included.</span><span class="l-ko">단어를 탭하면 그 문장에서 쓰인 의미를 확인할 수 있습니다 — 문법적 용법, 사전 원형, 발음(병음·가나·IPA), 유의어와 반의어까지 제공됩니다.</span></p>
+          </div>
+        </div>
+        <div class="feature">
+          <div class="icon">&#10024;</div>
+          <div>
+            <h3><span class="l-en">Dictionary providers &amp; free credits</span><span class="l-ko">사전 프로바이더 &amp; 무료 크레딧</span></h3>
+            <p><span class="l-en">Choose the keyless free dictionary or plug in your own free API key from Google AI Studio or Groq. All providers share 50 free lookups; a one-time purchase unlocks unlimited. Smart model fallback keeps lookups working.</span><span class="l-ko">키가 필요 없는 무료 사전 또는 Google AI Studio·Groq에서 발급한 무료 API 키를 직접 등록해 사용할 수 있습니다. 모든 프로바이더가 무료 조회 50회를 공유하며, 1회 결제로 무제한 이용이 가능합니다. 스마트 모델 폴백으로 조회가 끊기지 않습니다.</span></p>
+          </div>
         </div>
       </div>
-      <div class="feature">
-        <div class="icon">&#128214;</div>
-        <div>
-          <h3>Multilingual dictionary</h3>
-          <p>Look up words in English, Chinese, Japanese, Spanish, French, German, Portuguese, Hindi, Indonesian, and Vietnamese.</p>
+
+      <h3 class="video-sub"><span class="l-en">Learning</span><span class="l-ko">학습</span></h3>
+      <div class="features">
+        <div class="feature">
+          <div class="icon">&#128260;</div>
+          <div>
+            <h3><span class="l-en">SRS vocabulary review</span><span class="l-ko">SRS 단어 복습</span></h3>
+            <p><span class="l-en">Saved words are scheduled with spaced repetition. A review calendar tracks streaks, daily goals, and monthly stats.</span><span class="l-ko">저장한 단어는 간격 반복(SRS) 일정에 따라 복습됩니다. 복습 캘린더로 연속 학습일, 일일 목표, 월간 통계를 확인할 수 있습니다.</span></p>
+          </div>
+        </div>
+        <div class="feature">
+          <div class="icon">&#10067;</div>
+          <div>
+            <h3><span class="l-en">Quiz &amp; dictation</span><span class="l-ko">퀴즈 &amp; 받아쓰기</span></h3>
+            <p><span class="l-en">Practice with 4-choice quizzes and spelling dictation, scoped to any folder.</span><span class="l-ko">폴더별로 범위를 지정해 4지선다 퀴즈와 철자 받아쓰기로 연습할 수 있습니다.</span></p>
+          </div>
+        </div>
+        <div class="feature">
+          <div class="icon">&#9998;</div>
+          <div>
+            <h3><span class="l-en">Stroke-order writing</span><span class="l-ko">획순 쓰기</span></h3>
+            <p><span class="l-en">Trace Chinese characters stroke by stroke with per-stroke accuracy grading (Chinese only).</span><span class="l-ko">중국어 한자를 획순대로 따라 쓰며 획별 정확도를 채점받을 수 있습니다 (중국어 전용).</span></p>
+          </div>
+        </div>
+        <div class="feature">
+          <div class="icon">&#128220;</div>
+          <div>
+            <h3><span class="l-en">AI story cards</span><span class="l-ko">AI 스토리 카드</span></h3>
+            <p><span class="l-en">Pick words and AI weaves them into example sentences you can listen to and collect in your sentence book.</span><span class="l-ko">단어를 골라 넣으면 AI가 예문을 만들어 줍니다. 듣고 문장 노트에 모아둘 수 있습니다.</span></p>
+          </div>
+        </div>
+        <div class="feature">
+          <div class="icon">&#128266;</div>
+          <div>
+            <h3><span class="l-en">Pronunciation practice</span><span class="l-ko">발음 연습</span></h3>
+            <p><span class="l-en">Listen with text-to-speech, then check your own pronunciation with speech recognition.</span><span class="l-ko">텍스트 음성으로 듣고, 음성 인식으로 내 발음을 확인해 보세요.</span></p>
+          </div>
         </div>
       </div>
-      <div class="feature">
-        <div class="icon">&#128483;</div>
-        <div>
-          <h3>Vocabulary &amp; SRS review</h3>
-          <p>Save words to folders and review them with spaced repetition scheduling.</p>
+
+      <h3 class="video-sub"><span class="l-en">Vocabulary &amp; Data</span><span class="l-ko">단어장 &amp; 데이터</span></h3>
+      <div class="features">
+        <div class="feature">
+          <div class="icon">&#128193;</div>
+          <div>
+            <h3><span class="l-en">Folders &amp; bulk save</span><span class="l-ko">폴더 &amp; 일괄 저장</span></h3>
+            <p><span class="l-en">Organize cards in nested folders. Bulk-select OCR words and AI sorts them into beginner, intermediate, and advanced decks at once.</span><span class="l-ko">카드를 중첩 폴더로 정리하세요. OCR 단어를 일괄 선택하면 AI가 초급·중급·고급 덱으로 한 번에 분류합니다.</span></p>
+          </div>
+        </div>
+        <div class="feature">
+          <div class="icon">&#128444;&#65039;</div>
+          <div>
+            <h3><span class="l-en">Card images &amp; drawing</span><span class="l-ko">카드 이미지 &amp; 그리기</span></h3>
+            <p><span class="l-en">Search Wikimedia Commons for word images, or draw directly on your cards.</span><span class="l-ko">Wikimedia Commons에서 단어 이미지를 검색하거나 카드에 직접 그릴 수 있습니다.</span></p>
+          </div>
+        </div>
+        <div class="feature">
+          <div class="icon">&#128190;</div>
+          <div>
+            <h3><span class="l-en">Backup &amp; Anki support</span><span class="l-ko">백업 &amp; Anki 지원</span></h3>
+            <p><span class="l-en">Backup and restore everything as JSON, export folders for sharing, and import/export Anki .apkg decks with field mapping. Scan history keeps past captures.</span><span class="l-ko">전체 데이터를 JSON으로 백업·복원하고, 폴더를 공유용으로보낼 수 있으며, 필드 매핑과 함께 Anki .apkg 덱을 가져오고보낼 수 있습니다. 스캔 이력으로 과거 촬영을 다시 볼 수 있습니다.</span></p>
+          </div>
         </div>
       </div>
-      <div class="feature">
-        <div class="icon">&#128266;</div>
-        <div>
-          <h3>Text-to-speech &amp; pronunciation</h3>
-          <p>Hear words and sentences aloud; practice pronunciation with speech recognition.</p>
+
+      <h3 class="video-sub"><span class="l-en">Privacy &amp; Languages</span><span class="l-ko">프라이버시 &amp; 언어</span></h3>
+      <div class="features">
+        <div class="feature">
+          <div class="icon">&#128274;</div>
+          <div>
+            <h3><span class="l-en">Private by design</span><span class="l-ko">프라이버시 중심 설계</span></h3>
+            <p><span class="l-en">No account or sign-in. Vocabulary, settings, and history stay on your device; only anonymous crash diagnostics are collected.</span><span class="l-ko">계정 가입이나 로그인이 필요 없습니다. 단어장, 설정, 기록은 모두 기기에 저장되며 익명 크래시 진단만 수집됩니다.</span></p>
+          </div>
+        </div>
+        <div class="feature">
+          <div class="icon">&#127760;</div>
+          <div>
+            <h3><span class="l-en">11-language UI</span><span class="l-ko">11개 언어 UI</span></h3>
+            <p><span class="l-en">Korean, English, Chinese, Japanese, Spanish, French, German, Portuguese, Hindi, Indonesian, and Vietnamese.</span><span class="l-ko">한국어, 영어, 중국어, 일본어, 스페인어, 프랑스어, 독일어, 포르투갈어, 힌디어, 인도네시아어, 베트남어.</span></p>
+          </div>
         </div>
       </div>
-    </div>
-  </section>
+
+    </div></div>
+  </details>
 
   <section class="section">
     <h2>How to use / 사용 방법</h2>
-    <div style="text-align:center;">
-      <div style="position:relative; width:100%; max-width:340px; aspect-ratio:9/16; margin:0 auto; border-radius:16px; overflow:hidden; box-shadow:0 8px 24px rgba(0,0,0,.18); background:#000;">
-        <iframe
-          src="https://www.youtube-nocookie.com/embed/nF2Hm6zkCVM"
-          title="Camdic4U 사용 방법 — 무료 AI 설정 가이드"
-          style="position:absolute; inset:0; width:100%; height:100%; border:0;"
-          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-          allowfullscreen></iframe>
+    <p style="font-size:.92rem; color:var(--muted); margin-bottom:8px;">
+      촬영부터 단어 저장, 사전 API 키 발급까지 영상으로 안내합니다.
+      <br>Video guides: from photo scan and word saving to dictionary API key setup.
+    </p>
+
+    <h3 class="video-sub">사용 방법 안내 / Usage Guide</h3>
+    <div class="video-grid">
+      <div class="video-item">
+        <div class="phone-frame">
+          <iframe
+            src="https://www.youtube-nocookie.com/embed/qP-8_-wrxGM"
+            title="Camdic4U 사용 방법 안내 — 한국어"
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+            allowfullscreen></iframe>
+        </div>
+        <p class="video-cap">
+          <a href="https://youtube.com/shorts/qP-8_-wrxGM" target="_blank" rel="noopener" style="color:var(--primary); font-weight:600;">
+            한국어 / Korean &#8599;
+          </a>
+        </p>
       </div>
-      <p style="margin-top:14px; font-size:.88rem;">
-        <a href="https://youtube.com/shorts/nF2Hm6zkCVM" target="_blank" rel="noopener" style="color:var(--primary); font-weight:600;">
-          YouTube에서 보기 / Watch on YouTube &#8599;
-        </a>
-      </p>
-      <p style="margin-top:6px; font-size:.85rem; color:var(--muted);">
-        무료 Gemini API 키 발급부터 촬영, 단어 저장까지 11단계로 안내합니다.<br>
-        A step-by-step guide: free Gemini API key setup, photo scan, and saving words.
-      </p>
+      <div class="video-item">
+        <div class="phone-frame">
+          <iframe
+            src="https://www.youtube-nocookie.com/embed/BukJkohlqGY"
+            title="Camdic4U Usage Guide — English"
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+            allowfullscreen></iframe>
+        </div>
+        <p class="video-cap">
+          <a href="https://youtube.com/shorts/BukJkohlqGY" target="_blank" rel="noopener" style="color:var(--primary); font-weight:600;">
+            English / 영어 &#8599;
+          </a>
+        </p>
+      </div>
+    </div>
+
+    <h3 class="video-sub">API 설정 방법 / API Key Setup</h3>
+    <div class="video-grid">
+      <div class="video-item">
+        <div class="phone-frame">
+          <iframe
+            src="https://www.youtube-nocookie.com/embed/QTxM2tTcWFg"
+            title="Camdic4U API 설정 방법 — 한국어"
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+            allowfullscreen></iframe>
+        </div>
+        <p class="video-cap">
+          <a href="https://youtube.com/shorts/QTxM2tTcWFg" target="_blank" rel="noopener" style="color:var(--primary); font-weight:600;">
+            한국어 / Korean &#8599;
+          </a>
+        </p>
+      </div>
+      <div class="video-item">
+        <div class="phone-frame">
+          <iframe
+            src="https://www.youtube-nocookie.com/embed/D217Wc5SvQk"
+            title="Camdic4U API Key Setup — English"
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+            allowfullscreen></iframe>
+        </div>
+        <p class="video-cap">
+          <a href="https://youtube.com/shorts/D217Wc5SvQk" target="_blank" rel="noopener" style="color:var(--primary); font-weight:600;">
+            English / 영어 &#8599;
+          </a>
+        </p>
+      </div>
     </div>
   </section>
 
-  <section class="section">
+  <section class="section center">
     <h2>Links / 링크</h2>
     <div class="links">
       <a href="privacy.html">Privacy Policy / 개인정보처리방침</a>
@@ -176,6 +449,28 @@
     &copy; 2026 Camdic4U. All rights reserved.
   </div>
 </footer>
+
+<script>
+(function () {
+  var root = document.getElementById('feat-i18n');
+  if (!root) return;
+  var KEY = 'camdic4u-feat-lang';
+  var btns = root.querySelectorAll('.lang-btn');
+  function setLang(lang) {
+    root.classList.toggle('lang-ko', lang === 'ko');
+    btns.forEach(function (b) {
+      b.classList.toggle('active', b.dataset.set === lang);
+    });
+    try { localStorage.setItem(KEY, lang); } catch (e) {}
+  }
+  btns.forEach(function (b) {
+    b.addEventListener('click', function () { setLang(b.dataset.set); });
+  });
+  var saved = null;
+  try { saved = localStorage.getItem(KEY); } catch (e) {}
+  setLang(saved === 'ko' ? 'ko' : 'en');
+})();
+</script>
 
 </body>
 </html>
