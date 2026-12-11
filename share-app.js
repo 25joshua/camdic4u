@@ -499,6 +499,33 @@ function openDetail(d) {
 }
 
 const PREVIEW_COUNT = 3;
+const THUMB_W = 72, THUMB_H = 54;
+
+function argbCss(v) {
+  const n = (v == null ? 0xFF000000 : v) >>> 0;
+  const a = ((n >>> 24) & 0xFF) / 255;
+  return `rgba(${(n >>> 16) & 0xFF},${(n >>> 8) & 0xFF},${n & 0xFF},${a})`;
+}
+
+function strokeSvg(strokes) {
+  let out = '';
+  for (const s of Array.isArray(strokes) ? strokes : []) {
+    const pts = Array.isArray(s.points) ? s.points : [];
+    if (!pts.length) continue;
+    const color = argbCss(s.color);
+    const sw = ((s.width || 0.012) * THUMB_W).toFixed(2);
+    if (pts.length === 1) {
+      const p = pts[0];
+      out += `<circle cx="${(p[0] * THUMB_W).toFixed(2)}" cy="${(p[1] * THUMB_H).toFixed(2)}" r="${(parseFloat(sw) / 2).toFixed(2)}" fill="${color}"/>`;
+      continue;
+    }
+    const points = pts
+      .map((p) => `${(p[0] * THUMB_W).toFixed(2)},${(p[1] * THUMB_H).toFixed(2)}`)
+      .join(' ');
+    out += `<polyline points="${points}" fill="none" stroke="${color}" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round"/>`;
+  }
+  return out;
+}
 
 function cardPreviewHtml(c) {
   const hw = ((c.isSentenceCard === true || !(c.surface || '').trim())
@@ -511,7 +538,21 @@ function cardPreviewHtml(c) {
     ? `<div class="mean">${meanings.map(escapeHtml).join(' · ')}</div>` : '';
   const sent = (c.sentence || '').trim()
     ? `<div class="sent">${escapeHtml(c.sentence)}</div>` : '';
-  return `<div class="preview-card"><div class="hw">${escapeHtml(hw)}${pron}</div>${mean}${sent}</div>`;
+  const body = `<div class="hw">${escapeHtml(hw)}${pron}</div>${mean}${sent}`;
+  const img = (c.imageUrl || '').trim();
+  if (!/^https?:\/\//i.test(img)) {
+    return `<div class="preview-card">${body}</div>`;
+  }
+  const attr = (c.imageAttribution || '').trim()
+    ? `<div class="attr">${escapeHtml(c.imageAttribution)}</div>` : '';
+  const u = escapeHtml(img);
+  return `<div class="preview-card has-img">` +
+    `<div class="thumb"><svg viewBox="0 0 ${THUMB_W} ${THUMB_H}" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">` +
+    `<rect width="${THUMB_W}" height="${THUMB_H}" fill="#ECEAE6"/>` +
+    `<image href="${u}" xlink:href="${u}" width="${THUMB_W}" height="${THUMB_H}" preserveAspectRatio="xMidYMid slice"/>` +
+    strokeSvg(c.strokes) +
+    `</svg></div>` +
+    `<div class="body">${body}${attr}</div></div>`;
 }
 
 async function loadPreview(d) {
