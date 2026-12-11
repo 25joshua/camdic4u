@@ -7,41 +7,49 @@
 <meta name="description" content="Share and download Camdic4U vocabulary JSON decks with other users.">
 <link rel="icon" type="image/png" href="icon.png">
 <link rel="apple-touch-icon" href="icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+
 <style>
   :root {
-    --primary: #1565C0;
-    --primary-dark: #0D47A1;
-    --bg: #F5F7FA;
+    --primary: #2563EB;
+    --primary-dark: #1D4ED8;
+    --bg: #FAFAF8;
     --card: #FFFFFF;
-    --text: #1F2937;
-    --muted: #6B7280;
-    --border: #E5E7EB;
+    --text: #191917;
+    --muted: #71716A;
+    --border: #E7E5E0;
     --danger: #DC2626;
   }
   /* 패널/모달 내부는 다크 테마 — CSS 변수를 스코프별로 재정의 */
   .panel, .auth-bar, .modal {
-    --card: #1B2740;
-    --card-2: #22314B;
-    --input: #0E1626;
-    --text: #E8EDF5;
-    --muted: #93A1B5;
-    --border: #2A3850;
-    --accent: #93C5FD;
+    --card: #FFFFFF;
+    --card-2: #F7F6F3;
+    --input: #FFFFFF;
+    --text: #191917;
+    --muted: #71716A;
+    --border: #E7E5E0;
+    --accent: #2563EB;
     --primary: #2563EB;
-    --primary-soft: #3B82F6;
-    --danger: #F87171;
+    --primary-soft: #1D4ED8;
+    --danger: #DC2626;
     color: var(--text);
   }
   * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { font-size: 14px; }
   body {
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Malgun Gothic", "Apple SD Gothic Neo", sans-serif;
+    font-family: "Inter", "Pretendard Variable", -apple-system, BlinkMacSystemFont, "Segoe UI", "Malgun Gothic", "Apple SD Gothic Neo", sans-serif;
+    font-size: 14px;
+    -webkit-font-smoothing: antialiased;
     background: var(--bg);
     color: var(--text);
     line-height: 1.6;
   }
   .container { max-width: 760px; margin: 0 auto; padding: 40px 24px 64px; }
   .back { display: inline-block; margin-bottom: 24px; font-size: .88rem; color: var(--primary); text-decoration: none; }
-  h1 { font-size: 1.6rem; font-weight: 700; color: var(--primary-dark); margin-bottom: 8px; }
+  h1 { font-size: 1.4rem; font-weight: 700; color: var(--primary-dark); margin-bottom: 8px; }
   .subtitle { font-size: .92rem; color: var(--muted); margin-bottom: 28px; }
   .panel {
     background: var(--card);
@@ -71,16 +79,16 @@
     background: transparent; color: var(--accent); border-color: var(--border);
   }
   .btn.secondary:hover:not(:disabled) {
-    border-color: var(--primary-soft); background: rgba(59, 130, 246, .12); color: #fff;
+    border-color: var(--primary-soft); background: rgba(37, 99, 235, .07); color: #fff;
   }
   .btn.ghost { background: transparent; color: var(--muted); border-color: var(--border); }
   .btn.ghost:hover:not(:disabled) { color: var(--text); border-color: var(--muted); }
   .btn.danger {
     background: transparent; color: var(--danger);
-    border-color: rgba(248, 113, 113, .4);
+    border-color: rgba(220, 38, 38, .3);
   }
   .btn.danger:hover:not(:disabled) {
-    background: rgba(248, 113, 113, .12); border-color: var(--danger);
+    background: rgba(220, 38, 38, .07); border-color: var(--danger);
   }
   .btn:disabled { opacity: .5; cursor: not-allowed; }
   .btn.small { padding: 6px 12px; font-size: .8rem; }
@@ -97,7 +105,7 @@
   }
   .user-chip {
     display: inline-flex; align-items: center; gap: 8px;
-    background: rgba(255, 255, 255, .08); border-radius: 999px;
+    background: #EEF1F6; border-radius: 999px;
     padding: 5px 14px; font-size: .85rem; font-weight: 600; color: var(--text);
   }
 
@@ -110,7 +118,7 @@
     background: var(--input); color: var(--text);
   }
   input:focus, select:focus, textarea:focus {
-    outline: 2px solid rgba(59, 130, 246, .5); border-color: var(--primary-soft);
+    outline: 2px solid rgba(37, 99, 235, .3); border-color: var(--primary-soft);
   }
   textarea { resize: vertical; min-height: 70px; }
   .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0 14px; }
@@ -119,10 +127,10 @@
   .file-drop {
     border: 2px dashed var(--border); border-radius: 10px;
     padding: 26px 18px; text-align: center; cursor: pointer;
-    background: rgba(255, 255, 255, .02); transition: border-color .15s, background .15s;
+    background: #FBFAF8; transition: border-color .15s, background .15s;
   }
   .file-drop:hover, .file-drop.dragover {
-    border-color: var(--primary-soft); background: rgba(59, 130, 246, .08);
+    border-color: var(--primary-soft); background: rgba(37, 99, 235, .06);
   }
   .file-drop .big { font-size: 1.6rem; }
   .preview-box {
@@ -133,7 +141,7 @@
   .preview-box.show { display: block; }
   .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
   .chip {
-    background: rgba(59, 130, 246, .16); color: var(--accent);
+    background: rgba(37, 99, 235, .09); color: #1D4ED8;
     border-radius: 999px; padding: 3px 12px; font-size: .78rem; font-weight: 600;
   }
 
@@ -145,20 +153,20 @@
     background: var(--card-2); border: 1px solid var(--border); border-radius: 12px;
     padding: 16px 18px; cursor: pointer; transition: box-shadow .15s, border-color .15s;
   }
-  .deck-card:hover { border-color: var(--primary-soft); box-shadow: 0 4px 14px rgba(0, 0, 0, .4); }
+  .deck-card:hover { border-color: var(--primary-soft); box-shadow: 0 6px 18px rgba(0, 0, 0, .07); }
   .deck-card h3 { font-size: .98rem; font-weight: 700; color: var(--accent); margin-bottom: 4px; word-break: break-word; }
   .deck-card .desc { font-size: .85rem; color: var(--muted); margin-bottom: 8px;
     display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
   .deck-meta { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; font-size: .78rem; color: var(--muted); }
   .badge {
-    background: rgba(56, 189, 248, .15); color: #7DD3FC; border-radius: 6px;
+    background: rgba(37, 99, 235, .09); color: #1D4ED8; border-radius: 6px;
     padding: 2px 8px; font-size: .75rem; font-weight: 700;
   }
   .empty { text-align: center; padding: 36px 0; color: var(--muted); font-size: .9rem; }
 
   /* modal */
   .modal-backdrop {
-    position: fixed; inset: 0; background: rgba(15,23,42,.45);
+    position: fixed; inset: 0; background: rgba(15, 23, 42, .3);
     display: flex; align-items: center; justify-content: center; padding: 20px; z-index: 50;
   }
   .modal {
@@ -196,13 +204,13 @@
   }
   .topbar .back { margin-bottom: 0; }
   .lang-switch {
-    display: flex; gap: 2px; padding: 3px; flex: none;
+    display: flex; gap: 2px; padding: 2px; flex: none;
     background: #fff; border: 1px solid var(--border); border-radius: 999px;
   }
   .lang-switch button {
     border: none; background: transparent; cursor: pointer;
-    color: var(--muted); font-size: .76rem; font-weight: 700; letter-spacing: .4px;
-    padding: 5px 13px; border-radius: 999px; font-family: inherit;
+    color: var(--muted); font-size: .68rem; font-weight: 600; letter-spacing: .3px;
+    padding: 3px 9px; border-radius: 999px; font-family: inherit;
     transition: background .15s ease, color .15s ease;
   }
   .lang-switch button.active { background: var(--primary); color: #fff; }
