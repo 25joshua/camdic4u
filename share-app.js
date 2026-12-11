@@ -495,6 +495,44 @@ function openDetail(d) {
   $('mNote').textContent = '';
   $('mDelete').classList.toggle('hidden', !(user && d.authorUid === user.uid));
   $('detailModal').classList.remove('hidden');
+  loadPreview(d);
+}
+
+const PREVIEW_COUNT = 3;
+
+function cardPreviewHtml(c) {
+  const hw = ((c.isSentenceCard === true || !(c.surface || '').trim())
+    ? c.lemma : c.surface).trim() || '—';
+  const pron = c.pronunciation
+    ? `<span class="pron">${escapeHtml(c.pronunciation)}</span>` : '';
+  const meanings = [c.koreanMeaning, c.englishMeaning]
+    .map((m) => (m || '').trim()).filter(Boolean);
+  const mean = meanings.length
+    ? `<div class="mean">${meanings.map(escapeHtml).join(' · ')}</div>` : '';
+  const sent = (c.sentence || '').trim()
+    ? `<div class="sent">${escapeHtml(c.sentence)}</div>` : '';
+  return `<div class="preview-card"><div class="hw">${escapeHtml(hw)}${pron}</div>${mean}${sent}</div>`;
+}
+
+async function loadPreview(d) {
+  const box = $('mPreview');
+  box.innerHTML = `<p class="note">${bi('미리보기 불러오는 중…', 'Loading preview…')}</p>`;
+  try {
+    const snap = await getDoc(doc(deckFilesCol, d.id));
+    if (currentDetail !== d) return;
+    if (!snap.exists()) { box.innerHTML = ''; return; }
+    const data = JSON.parse(snap.data().content);
+    const all = Array.isArray(data.cards) ? data.cards : [];
+    const cards = all.slice(0, PREVIEW_COUNT);
+    if (!cards.length) { box.innerHTML = ''; return; }
+    const rest = all.length - cards.length;
+    box.innerHTML =
+      `<div class="preview-title">${bi('미리보기', 'Preview')}</div>` +
+      cards.map(cardPreviewHtml).join('') +
+      (rest > 0 ? `<p class="note">+${rest} ${bi('개 더', 'more')}</p>` : '');
+  } catch {
+    if (currentDetail === d) box.innerHTML = '';
+  }
 }
 
 async function downloadCurrent() {
