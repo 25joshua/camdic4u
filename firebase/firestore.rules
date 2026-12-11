@@ -33,11 +33,12 @@ service cloud.firestore {
           && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['reportCount'])
           && request.resource.data.reportCount == resource.data.reportCount + 1)
         ||
-        // 작성자 본인: 표시용 필드와 status 만 수정 가능
+        // 작성자 본인: 표시용 필드, 통계 필드, status 만 수정 가능
         (request.auth != null
           && resource.data.authorUid == request.auth.uid
           && request.resource.data.diff(resource.data).affectedKeys()
-             .hasOnly(['title', 'description', 'sourceLanguage', 'targetLanguage', 'status']));
+             .hasOnly(['title', 'description', 'sourceLanguage', 'targetLanguage',
+                       'status', 'cardCount', 'folderCount', 'sizeBytes', 'fileName']));
 
       // 삭제: 작성자 본인만
       allow delete: if request.auth != null

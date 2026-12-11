@@ -354,7 +354,7 @@ async function submitUpload() {
 // ---------- browse ----------
 function wireBrowse() {
   for (const [code, label] of LANGUAGES) {
-    for (const id of ['srcLang', 'tgtLang']) {
+    for (const id of ['srcLang', 'tgtLang', 'eSrcLang', 'eTgtLang']) {
       const opt = document.createElement('option');
       opt.value = code;
       opt.textContent = label;
@@ -474,6 +474,99 @@ function wireModal() {
     await deleteDeck(d);
     $('detailModal').classList.add('hidden');
   });
+  $('editClose').addEventListener('click', () => $('editModal').classList.add('hidden'));
+  $('editCancel').addEventListener('click', () => $('editModal').classList.add('hidden'));
+  $('editModal').addEventListener('click', (e) => {
+    if (e.target === $('editModal')) $('editModal').classList.add('hidden');
+  });
+  $('mEdit').addEventListener('click', () => {
+    const d = currentDetail;
+    if (!d) return;
+    $('eTitle').value = d.title || '';
+    $('eDesc').value = d.description || '';
+    $('eSrcLang').value = d.sourceLanguage || '';
+    $('eTgtLang').value = d.targetLanguage || '';
+    $('editModal').classList.remove('hidden');
+  });
+  $('editForm').addEventListener('submit', saveEdit);
+  $('mReplace').addEventListener('click', () => $('replaceInput').click());
+  $('replaceInput').addEventListener('change', handleReplaceFile);
+}
+
+async function saveEdit(e) {
+  e.preventDefault();
+  const d = currentDetail;
+  if (!d || !user || d.authorUid !== user.uid) return;
+  const meta = {
+    title: $('eTitle').value.trim(),
+    description: $('eDesc').value.trim(),
+    sourceLanguage: $('eSrcLang').value,
+    targetLanguage: $('eTgtLang').value,
+  };
+  if (!meta.title) {
+    toast('제목을 입력하세요', 'Please enter a title', true);
+    return;
+  }
+  try {
+    await updateDoc(doc(decksCol, d.id), meta);
+    Object.assign(d, meta);
+    $('editModal').classList.add('hidden');
+    openDetail(d);
+    loadBrowse();
+    loadMine();
+    toast('수정되었습니다', 'Deck updated');
+  } catch (err) {
+    toast('수정에 실패했습니다', `Update failed: ${err.message || err}`, true);
+  }
+}
+
+async function handleReplaceFile(e) {
+  const file = e.target.files[0];
+  e.target.value = '';
+  const d = currentDetail;
+  if (!file || !d || !user || d.authorUid !== user.uid) return;
+  if (!/\.json$/i.test(file.name) && file.type !== 'application/json') {
+    toast('JSON 파일만 업로드할 수 있습니다', 'Only .json files are allowed', true);
+    return;
+  }
+  if (file.size > 800 * 1024) {
+    toast('파일이 너무 큽니다 (최대 800KB)', 'File too large (max 800KB)', true);
+    return;
+  }
+  let data, content;
+  try {
+    content = await file.text();
+    data = JSON.parse(content);
+  } catch {
+    toast('JSON 파일을 읽을 수 없습니다', 'Could not parse the JSON file', true);
+    return;
+  }
+  if (!data || data.app !== 'camdic4u' || !Array.isArray(data.cards)) {
+    toast('Camdic4U 앱에서보낸 파일이 아닙니다', 'This is not a file exported from the Camdic4U app', true);
+    return;
+  }
+  if (!confirm(bi('이 단어장의 내용을 새 파일로 교체할까요?', "Replace this deck's content with the new file?"))) return;
+  const folders = Array.isArray(data.folders) ? data.folders : [];
+  const settings = data.settings || {};
+  const meta = {
+    cardCount: data.cards.length,
+    folderCount: folders.length,
+    sizeBytes: file.size,
+    fileName: file.name,
+  };
+  if (settings.sourceLanguage) meta.sourceLanguage = settings.sourceLanguage;
+  if (settings.targetLanguage) meta.targetLanguage = settings.targetLanguage;
+  try {
+    await updateDoc(doc(deckFilesCol, d.id), { content });
+    await updateDoc(doc(decksCol, d.id), meta);
+    Object.assign(d, meta);
+    openDetail(d);
+    loadBrowse();
+    loadMine();
+    toast('파일이 교체되었습니다', 'File replaced');
+  } catch (err) {
+    toast('교체에 실패했습니다', `Replace failed: ${err.message || err}`, true);
+  }
 }
 
 function openDetail(d) {
@@ -493,7 +586,10 @@ function openDetail(d) {
     `<span class="chip">${escapeHtml(d.fileName || '')}</span>` +
     `<span class="chip">${((d.sizeBytes || 0) / 1024).toFixed(1)} KB</span>`;
   $('mNote').textContent = '';
-  $('mDelete').classList.toggle('hidden', !(user && d.authorUid === user.uid));
+  const isAuthor = !!(user && d.authorUid === user.uid);
+  $('mDelete').classList.toggle('hidden', !isAuthor);
+  $('mEdit').classList.toggle('hidden', !isAuthor);
+  $('mReplace').classList.toggle('hidden', !isAuthor);
   $('detailModal').classList.remove('hidden');
   loadPreview(d);
 }

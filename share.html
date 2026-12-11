@@ -373,12 +373,42 @@
     <div id="mPreview"></div>
     <div class="actions">
       <button class="btn" id="mDownload" type="button"><span class="l-en">Download</span><span class="l-ko">다운로드</span></button>
+      <button class="btn secondary hidden" id="mEdit" type="button"><span class="l-en">Edit</span><span class="l-ko">수정</span></button>
+      <button class="btn secondary hidden" id="mReplace" type="button"><span class="l-en">Replace file</span><span class="l-ko">파일 교체</span></button>
       <button class="btn secondary" id="mReport" type="button"><span class="l-en">Report</span><span class="l-ko">신고</span></button>
       <button class="btn danger hidden" id="mDelete" type="button"><span class="l-en">Delete</span><span class="l-ko">삭제</span></button>
     </div>
     <p class="note" id="mNote"></p>
   </div>
 </div>
+
+<div class="modal-backdrop hidden" id="editModal">
+  <div class="modal">
+    <button class="close" id="editClose" type="button" aria-label="Close">&times;</button>
+    <h2><span class="l-en">Edit deck</span><span class="l-ko">단어장 수정</span></h2>
+    <form id="editForm">
+      <label class="field" for="eTitle"><span class="l-en">Title</span><span class="l-ko">제목</span></label>
+      <input type="text" id="eTitle" maxlength="100" required>
+      <label class="field" for="eDesc"><span class="l-en">Description</span><span class="l-ko">설명</span></label>
+      <textarea id="eDesc" maxlength="1000"></textarea>
+      <div class="form-grid">
+        <div>
+          <label class="field" for="eSrcLang"><span class="l-en">Source language</span><span class="l-ko">원본 언어</span></label>
+          <select id="eSrcLang"><option value="">—</option></select>
+        </div>
+        <div>
+          <label class="field" for="eTgtLang"><span class="l-en">Target language</span><span class="l-ko">학습 언어</span></label>
+          <select id="eTgtLang"><option value="">—</option></select>
+        </div>
+      </div>
+      <div class="row" style="margin-top:18px;">
+        <button class="btn" id="editSave" type="submit"><span class="l-en">Save</span><span class="l-ko">저장</span></button>
+        <button class="btn ghost" id="editCancel" type="button"><span class="l-en">Cancel</span><span class="l-ko">취소</span></button>
+      </div>
+    </form>
+  </div>
+</div>
+<input type="file" id="replaceInput" accept=".json,application/json" class="hidden">
 
 <script>
 (function () {
