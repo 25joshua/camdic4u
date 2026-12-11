@@ -120,6 +120,17 @@
   input:focus, select:focus, textarea:focus {
     outline: 2px solid rgba(37, 99, 235, .3); border-color: var(--primary-soft);
   }
+  .pw-wrap { position: relative; }
+  .pw-wrap input { padding-right: 40px; }
+  .pw-toggle {
+    position: absolute; right: 6px; top: 50%; transform: translateY(-50%);
+    display: flex; align-items: center; justify-content: center;
+    width: 30px; height: 30px; padding: 0;
+    background: none; border: none; border-radius: 6px;
+    color: var(--muted); cursor: pointer;
+  }
+  .pw-toggle:hover { color: var(--text); background: var(--card-2); }
+  .pw-toggle svg { width: 18px; height: 18px; display: block; }
   textarea { resize: vertical; min-height: 70px; }
   .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0 14px; }
   @media (max-width: 560px) { .form-grid { grid-template-columns: 1fr; } }
@@ -250,7 +261,13 @@
     <label class="field" for="email"><span class="l-en">Email</span><span class="l-ko">이메일</span></label>
     <input type="email" id="email" required autocomplete="email">
     <label class="field" for="password"><span class="l-en">Password</span><span class="l-ko">비밀번호</span></label>
-    <input type="password" id="password" required minlength="6" autocomplete="current-password">
+    <div class="pw-wrap">
+      <input type="password" id="password" required minlength="6" autocomplete="current-password">
+      <button type="button" class="pw-toggle" id="pwToggle" aria-label="Show password">
+        <svg class="eye-open" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+        <svg class="eye-off hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>
+      </button>
+    </div>
     <div class="row" style="margin-top:14px;">
       <button class="btn" id="emailSubmit" type="submit"><span class="l-en">Sign in</span><span class="l-ko">로그인</span></button>
       <button class="btn ghost small" id="resetBtn" type="button"><span class="l-en">Forgot password?</span><span class="l-ko">비밀번호 찾기</span></button>

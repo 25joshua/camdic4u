@@ -73,6 +73,19 @@ function authError(err) {
   }
 }
 
+// ---------- auth ----------
+let pwVisible = false;
+function renderPwToggle() {
+  const input = $('password'), btn = $('pwToggle');
+  if (!input || !btn) return;
+  input.type = pwVisible ? 'text' : 'password';
+  btn.querySelector('.eye-open').classList.toggle('hidden', pwVisible);
+  btn.querySelector('.eye-off').classList.toggle('hidden', !pwVisible);
+  btn.setAttribute('aria-label', pwVisible
+    ? bi('비밀번호 숨기기', 'Hide password')
+    : bi('비밀번호 표시', 'Show password'));
+}
+
 // ---------- init ----------
 const cfg = window.CAMFICU_FIREBASE_CONFIG;
 const configReady = cfg && cfg.apiKey && !cfg.apiKey.includes('PASTE')
@@ -108,6 +121,12 @@ if (!configReady) {
 
 // ---------- auth ----------
 function wireAuth() {
+  $('pwToggle').addEventListener('click', () => {
+    pwVisible = !pwVisible;
+    renderPwToggle();
+  });
+  renderPwToggle();
+
   $('googleBtn').addEventListener('click', async () => {
     try {
       await signInWithPopup(auth, new GoogleAuthProvider());
@@ -178,12 +197,7 @@ function renderAuthBar() {
     $('authPanel').classList.add('hidden');
   } else {
     $('authStatus').textContent = bi('로그인하면 업로드할 수 있습니다', 'Not signed in — sign in to upload');
-    const btn = document.createElement('button');
-    btn.className = 'btn secondary small';
-    btn.type = 'button';
-    btn.textContent = bi('회원가입', 'Sign in');
-    btn.addEventListener('click', () => $('authPanel').classList.toggle('hidden'));
-    actions.appendChild(btn);
+    $('authPanel').classList.remove('hidden');
   }
 }
 
@@ -564,6 +578,7 @@ function refreshLang() {
     ? bi('계정이 있나요? 로그인', 'Have an account? Sign in')
     : bi('계정이 없나요? 회원가입', 'Need an account? Sign up');
   $('description').placeholder = bi('어떤 단어장이인가요?', 'What does this deck cover?');
+  renderPwToggle();
   renderAuthBar();
   refreshUploadHint();
   if (browseCache.length) {
