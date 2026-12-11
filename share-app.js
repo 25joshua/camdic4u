@@ -396,6 +396,7 @@ function sortBrowseAndRender() {
 
 function renderBrowsePage() {
   const list = $('deckList');
+  if (browseShown === 0) list.innerHTML = '';
   const slice = browseCache.slice(browseShown, browseShown + PAGE_SIZE);
   browseShown += slice.length;
   for (const d of slice) list.appendChild(deckCard(d));
