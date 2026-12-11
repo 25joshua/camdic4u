@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="ko" class="lang-ko">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -98,24 +98,36 @@
   .acc-list { padding-left: 22px; margin: 14px 0 6px; }
   .acc-list li { font-size: .9rem; margin-bottom: 8px; }
   .acc-list strong { color: var(--primary-dark); }
-  .lang-toggle { display: flex; gap: 6px; margin-bottom: 20px; }
-  .lang-btn {
-    padding: 6px 16px;
+  .l-ko { display: none; }
+  html.lang-ko .l-en { display: none; }
+  html.lang-ko .l-ko { display: revert; }
+  .lang-switch {
+    position: absolute;
+    top: 18px;
+    left: max(24px, calc(50% - 336px));
+    display: flex;
+    gap: 2px;
+    padding: 3px;
+    background: rgba(0, 0, 0, .22);
+    border: 1px solid rgba(255, 255, 255, .28);
     border-radius: 999px;
-    border: 1px solid var(--border);
-    background: #fff;
-    color: var(--muted);
-    font-size: .82rem;
-    font-weight: 600;
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+  }
+  .lang-switch button {
+    border: none;
+    background: transparent;
+    color: rgba(255, 255, 255, .85);
+    font-size: .76rem;
+    font-weight: 700;
+    letter-spacing: .4px;
+    padding: 5px 13px;
+    border-radius: 999px;
     font-family: inherit;
     cursor: pointer;
-    transition: background .15s ease, border-color .15s ease, color .15s ease;
+    transition: background .15s ease, color .15s ease;
   }
-  .lang-btn.active { background: var(--primary); border-color: var(--primary); color: #fff; }
-  .lang-btn:not(.active):hover { border-color: var(--primary); color: var(--primary); }
-  #feat-i18n .l-ko { display: none; }
-  #feat-i18n.lang-ko .l-en { display: none; }
-  #feat-i18n.lang-ko .l-ko { display: inline; }
+  .lang-switch button.active { background: #fff; color: var(--primary-dark); }
   .feature {
     background: rgba(17, 24, 39, .78);
     border: 1px solid rgba(255, 255, 255, .08);
@@ -194,11 +206,15 @@
 <body>
 
 <header>
-  <a class="share-fab" href="share.html">Shared Decks / 공유 단어장</a>
+  <div class="lang-switch" role="group" aria-label="Language / 언어">
+    <button type="button" data-set="en">EN</button>
+    <button type="button" data-set="ko" class="active">KO</button>
+  </div>
+  <a class="share-fab" href="share.html"><span class="l-en">Shared Decks</span><span class="l-ko">공유 단어장</span></a>
   <div class="container">
     <img src="icon.png" alt="Camdic4U app icon">
     <h1>Camdic4U</h1>
-    <p class="tagline">카메라 사전 &amp; 단어장 — Camera Dictionary &amp; Vocabulary</p>
+    <p class="tagline"><span class="l-en">Camera Dictionary &amp; Vocabulary</span><span class="l-ko">카메라 사전 &amp; 단어장</span></p>
   </div>
 </header>
 
@@ -206,22 +222,22 @@
 
   <details class="section acc">
     <summary class="acc-head">
-      <h2>About / 소개</h2>
+      <h2><span class="l-en">About</span><span class="l-ko">소개</span></h2>
       <span class="acc-arrow"></span>
     </summary>
     <div class="acc-body"><div class="acc-pad">
-      <p style="font-size:.95rem;">
+      <p class="l-en" style="font-size:.95rem;">
         Camdic4U turns any photographed text into a personal dictionary and
         vocabulary trainer. It is not just a dictionary — it shows the meaning
         a word carries <em>in context</em>, saves it to your wordbook, and
         brings it back through spaced-repetition review.
       </p>
-      <p style="font-size:.95rem;">
+      <p class="l-ko" style="font-size:.95rem;">
         Camdic4U는 카메라로 찍은 글자 속 단어를 사전처럼 바로 조회하고,
         문장 안에서 쓰인 의미를 단어장에 저장해 SRS 복습까지 이어가는
         모바일 학습 앱입니다.
       </p>
-      <ul class="acc-list">
+      <ul class="acc-list l-en">
         <li><strong>Contextual AI dictionary</strong> — the sense that fits the sentence, plus usage, base form, pronunciation, synonyms and antonyms</li>
         <li><strong>3 dictionary providers</strong> — a keyless free dictionary, or bring your own free API key from Google AI Studio or Groq</li>
         <li><strong>On-device OCR</strong> — camera, gallery, and PDF text recognition powered by Google ML Kit</li>
@@ -229,25 +245,30 @@
         <li><strong>Private by design</strong> — no account required; all vocabulary stays on your device</li>
         <li><strong>11 languages</strong> — Korean, English, Chinese, Japanese, Spanish, French, German, Portuguese, Hindi, Indonesian, Vietnamese</li>
       </ul>
-      <p class="note" style="margin-top:14px;">
+      <ul class="acc-list l-ko">
+        <li><strong>문맥에 맞는 AI 사전</strong> — 문장에 맞는 의미를 찾아주고 용법·사전 원형·발음·유의어와 반의어를 함께 제공합니다</li>
+        <li><strong>사전 프로바이더 3종</strong> — 키가 필요 없는 무료 사전, 또는 Google AI Studio·Groq에서 발급한 무료 API 키를 직접 등록</li>
+        <li><strong>온디바이스 OCR</strong> — 카메라, 갤러리, PDF의 텍스트를 Google ML Kit으로 기기에서 인식</li>
+        <li><strong>완전한 학습 도구</strong> — SRS 복습, 퀴즈, 획순 쓰기(중국어), AI 스토리 카드, 발음 연습까지</li>
+        <li><strong>프라이버시 중심 설계</strong> — 계정 없이 시작하며 모든 단어장이 기기에만 저장됩니다</li>
+        <li><strong>11개 언어 UI</strong> — 한국어, 영어, 중국어, 일본어, 스페인어, 프랑스어, 독일어, 포르투갈어, 힌디어, 인도네시아어, 베트남어</li>
+      </ul>
+      <p class="note l-en" style="margin-top:14px;">
         An optional one-time purchase (premium_unlock) unlocks unlimited
         lookups — every provider shares 50 free lookups to start.
-        / 모든 사전이 무료 조회 50회를 공유하며, 선택적 1회 인앱 결제로 무제한 이용이 가능합니다.
+      </p>
+      <p class="note l-ko" style="margin-top:14px;">
+        모든 사전이 무료 조회 50회를 공유하며, 선택적 1회 인앱 결제로 무제한 이용이 가능합니다.
       </p>
     </div></div>
   </details>
 
   <details class="section acc">
     <summary class="acc-head">
-      <h2>Features / 주요 기능</h2>
+      <h2><span class="l-en">Features</span><span class="l-ko">주요 기능</span></h2>
       <span class="acc-arrow"></span>
     </summary>
-    <div class="acc-body"><div class="acc-pad" id="feat-i18n">
-
-      <div class="lang-toggle" role="group" aria-label="Language / 언어">
-        <button type="button" class="lang-btn active" data-set="en">English</button>
-        <button type="button" class="lang-btn" data-set="ko">한국어</button>
-      </div>
+    <div class="acc-body"><div class="acc-pad">
 
       <h3 class="video-sub"><span class="l-en">Camera &amp; Dictionary</span><span class="l-ko">카메라 &amp; 사전</span></h3>
       <div class="features">
@@ -360,13 +381,15 @@
   </details>
 
   <section class="section">
-    <h2>How to use / 사용 방법</h2>
-    <p style="font-size:.92rem; color:var(--muted); margin-bottom:8px;">
+    <h2><span class="l-en">How to use</span><span class="l-ko">사용 방법</span></h2>
+    <p class="l-en" style="font-size:.92rem; color:var(--muted); margin-bottom:8px;">
+      Video guides: from photo scan and word saving to dictionary API key setup.
+    </p>
+    <p class="l-ko" style="font-size:.92rem; color:var(--muted); margin-bottom:8px;">
       촬영부터 단어 저장, 사전 API 키 발급까지 영상으로 안내합니다.
-      <br>Video guides: from photo scan and word saving to dictionary API key setup.
     </p>
 
-    <h3 class="video-sub">사용 방법 안내 / Usage Guide</h3>
+    <h3 class="video-sub"><span class="l-en">Usage Guide</span><span class="l-ko">사용 방법 안내</span></h3>
     <div class="video-grid">
       <div class="video-item">
         <div class="phone-frame">
@@ -378,7 +401,7 @@
         </div>
         <p class="video-cap">
           <a href="https://youtube.com/shorts/qP-8_-wrxGM" target="_blank" rel="noopener" style="color:var(--primary); font-weight:600;">
-            한국어 / Korean &#8599;
+            <span class="l-en">Korean</span> <span class="l-ko">한국어</span> &#8599;
           </a>
         </p>
       </div>
@@ -392,13 +415,13 @@
         </div>
         <p class="video-cap">
           <a href="https://youtube.com/shorts/BukJkohlqGY" target="_blank" rel="noopener" style="color:var(--primary); font-weight:600;">
-            English / 영어 &#8599;
+            <span class="l-en">English</span> <span class="l-ko">영어</span> &#8599;
           </a>
         </p>
       </div>
     </div>
 
-    <h3 class="video-sub">API 설정 방법 / API Key Setup</h3>
+    <h3 class="video-sub"><span class="l-en">API Key Setup</span><span class="l-ko">API 설정 방법</span></h3>
     <div class="video-grid">
       <div class="video-item">
         <div class="phone-frame">
@@ -410,7 +433,7 @@
         </div>
         <p class="video-cap">
           <a href="https://youtube.com/shorts/QTxM2tTcWFg" target="_blank" rel="noopener" style="color:var(--primary); font-weight:600;">
-            한국어 / Korean &#8599;
+            <span class="l-en">Korean</span> <span class="l-ko">한국어</span> &#8599;
           </a>
         </p>
       </div>
@@ -424,7 +447,7 @@
         </div>
         <p class="video-cap">
           <a href="https://youtube.com/shorts/D217Wc5SvQk" target="_blank" rel="noopener" style="color:var(--primary); font-weight:600;">
-            English / 영어 &#8599;
+            <span class="l-en">English</span> <span class="l-ko">영어</span> &#8599;
           </a>
         </p>
       </div>
@@ -432,13 +455,13 @@
   </section>
 
   <section class="section center">
-    <h2>Links / 링크</h2>
+    <h2><span class="l-en">Links</span><span class="l-ko">링크</span></h2>
     <div class="links">
-      <a href="privacy.html">Privacy Policy / 개인정보처리방침</a>
-      <a href="terms.html">Terms of Service / 서비스 약관</a>
+      <a href="privacy.html"><span class="l-en">Privacy Policy</span><span class="l-ko">개인정보처리방침</span></a>
+      <a href="terms.html"><span class="l-en">Terms of Service</span><span class="l-ko">서비스 약관</span></a>
     </div>
     <p style="margin-top:16px; font-size:.85rem; color:var(--muted);">
-      Contact: <a href="mailto:camdic4u.support@gmail.com" style="color:var(--primary);">camdic4u.support@gmail.com</a>
+      <span class="l-en">Contact:</span><span class="l-ko">문의:</span> <a href="mailto:camdic4u.support@gmail.com" style="color:var(--primary);">camdic4u.support@gmail.com</a>
     </p>
   </section>
 
@@ -446,29 +469,36 @@
 
 <footer>
   <div class="container">
-    &copy; 2026 Camdic4U. All rights reserved.
+    &copy; 2026 Camdic4U. <span class="l-en">All rights reserved.</span><span class="l-ko">모든 권리 보유.</span>
   </div>
 </footer>
 
 <script>
 (function () {
-  var root = document.getElementById('feat-i18n');
-  if (!root) return;
-  var KEY = 'camdic4u-feat-lang';
-  var btns = root.querySelectorAll('.lang-btn');
+  var KEY = 'camdic4u-site-lang';
+  var root = document.documentElement;
+  var TITLES = {
+    en: 'Camdic4U — Camera Dictionary & Vocabulary',
+    ko: 'Camdic4U — 카메라 사전 & 단어장'
+  };
   function setLang(lang) {
-    root.classList.toggle('lang-ko', lang === 'ko');
-    btns.forEach(function (b) {
-      b.classList.toggle('active', b.dataset.set === lang);
+    var ko = lang === 'ko';
+    root.classList.toggle('lang-ko', ko);
+    root.classList.toggle('lang-en', !ko);
+    root.lang = ko ? 'ko' : 'en';
+    document.title = TITLES[ko ? 'ko' : 'en'];
+    document.querySelectorAll('.lang-switch button').forEach(function (b) {
+      b.classList.toggle('active', b.dataset.set === (ko ? 'ko' : 'en'));
     });
-    try { localStorage.setItem(KEY, lang); } catch (e) {}
+    try { localStorage.setItem(KEY, ko ? 'ko' : 'en'); } catch (e) {}
+    document.dispatchEvent(new CustomEvent('camdic4u:lang', { detail: ko ? 'ko' : 'en' }));
   }
-  btns.forEach(function (b) {
+  document.querySelectorAll('.lang-switch button').forEach(function (b) {
     b.addEventListener('click', function () { setLang(b.dataset.set); });
   });
   var saved = null;
   try { saved = localStorage.getItem(KEY); } catch (e) {}
-  setLang(saved === 'ko' ? 'ko' : 'en');
+  setLang(saved === 'en' ? 'en' : 'ko');
 })();
 </script>
 

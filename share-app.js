@@ -10,6 +10,8 @@ import {
 } from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js';
 
 const $ = (id) => document.getElementById(id);
+const isKo = () => document.documentElement.classList.contains('lang-ko');
+const bi = (ko, en) => (isKo() ? ko : en);
 // Firestore 문서 제한(1MiB) 안에 들어가도록 여유를 둔 업로드 상한.
 const MAX_FILE_BYTES = 800 * 1024;
 const PAGE_SIZE = 20;
@@ -37,7 +39,7 @@ let authMode = 'login';
 function toast(ko, en, isError = false) {
   const el = document.createElement('div');
   el.className = 'toast' + (isError ? ' error' : '');
-  el.innerHTML = `${escapeHtml(ko)}<span class="en">${escapeHtml(en)}</span>`;
+  el.textContent = isKo() ? ko : en;
   document.body.appendChild(el);
   setTimeout(() => el.remove(), 4200);
 }
@@ -77,12 +79,11 @@ const configReady = cfg && cfg.apiKey && !cfg.apiKey.includes('PASTE')
   && cfg.appId && !cfg.appId.includes('PASTE');
 
 if (!configReady) {
-  $('authStatus').textContent = 'Firebase setup required / Firebase 설정 필요';
+  $('authStatus').textContent = bi('Firebase 설정 필요', 'Firebase setup required');
   $('authActions').innerHTML =
-    '<span class="muted">web app config missing — see firebase-config.js</span>';
+    '<span class="muted">' + escapeHtml(bi('web app config 누락 — firebase-config.js를 확인하세요', 'web app config missing — see firebase-config.js')) + '</span>';
   $('browsePanel').insertAdjacentHTML('afterbegin',
-    '<p class="note" style="color:var(--danger);">Firebase web app is not configured yet. ' +
-    'Register a Web App in Firebase Console and fill firebase-config.js.</p>');
+    '<p class="note" style="color:var(--danger);">' + escapeHtml(bi('Firebase 웹 앱이 아직 설정되지 않았습니다. Firebase Console에서 웹 앱을 등록하고 firebase-config.js를 채우세요.', 'Firebase web app is not configured yet. Register a Web App in Firebase Console and fill firebase-config.js.')) + '</p>');
 } else {
   const app = initializeApp(cfg);
   auth = getAuth(app);
@@ -119,11 +120,11 @@ function wireAuth() {
   $('modeToggle').addEventListener('click', () => {
     authMode = authMode === 'login' ? 'signup' : 'login';
     const signup = authMode === 'signup';
-    $('emailSubmit').textContent = signup ? 'Sign up / 회원가입' : 'Sign in / 로그인';
+    $('emailSubmit').textContent = signup ? bi('회원가입', 'Sign up') : bi('로그인', 'Sign in');
     $('password').autocomplete = signup ? 'new-password' : 'current-password';
     $('modeToggle').textContent = signup
-      ? 'Have an account? Sign in / 계정이 있나요? 로그인'
-      : 'Need an account? Sign up / 계정이 없나요? 회원가입';
+      ? bi('계정이 있나요? 로그인', 'Have an account? Sign in')
+      : bi('계정이 없나요? 회원가입', 'Need an account? Sign up');
   });
 
   $('emailForm').addEventListener('submit', async (e) => {
@@ -171,17 +172,16 @@ function renderAuthBar() {
     const out = document.createElement('button');
     out.className = 'btn ghost small';
     out.type = 'button';
-    out.textContent = 'Sign out / 로그아웃';
+    out.textContent = bi('로그아웃', 'Sign out');
     out.addEventListener('click', () => signOut(auth));
     actions.append(chip, out);
     $('authPanel').classList.add('hidden');
   } else {
-    $('authStatus').textContent =
-      'Not signed in — sign in to upload / 로그인하면 업로드할 수 있습니다';
+    $('authStatus').textContent = bi('로그인하면 업로드할 수 있습니다', 'Not signed in — sign in to upload');
     const btn = document.createElement('button');
     btn.className = 'btn secondary small';
     btn.type = 'button';
-    btn.textContent = 'Sign in / 회원가입';
+    btn.textContent = bi('회원가입', 'Sign in');
     btn.addEventListener('click', () => $('authPanel').classList.toggle('hidden'));
     actions.appendChild(btn);
   }
@@ -190,7 +190,7 @@ function renderAuthBar() {
 function refreshUploadHint() {
   $('uploadHint').textContent = user
     ? ''
-    : 'Sign in required to upload / 업로드하려면 로그인이 필요합니다';
+    : bi('업로드하려면 로그인이 필요합니다', 'Sign in required to upload');
 }
 
 // ---------- file upload ----------
@@ -263,8 +263,8 @@ async function handleFile(file) {
   $('previewBox').innerHTML =
     `<strong>${escapeHtml(file.name)}</strong> · ${kb} KB<br>` +
     `<div class="chips">` +
-    `<span class="chip">${parsed.cardCount} cards / 단어</span>` +
-    `<span class="chip">${parsed.folderCount} folders / 폴더</span>` +
+    `<span class="chip">${parsed.cardCount} ${bi('단어', 'cards')}</span>` +
+    `<span class="chip">${parsed.folderCount} ${bi('폴더', 'folders')}</span>` +
     (parsed.srcLang ? `<span class="chip">${escapeHtml(langLabel(parsed.srcLang))}</span>` : '') +
     (parsed.tgtLang ? `<span class="chip">${escapeHtml(langLabel(parsed.tgtLang))}</span>` : '') +
     `</div>`;
@@ -367,7 +367,7 @@ async function loadBrowse() {
     $('deckList').innerHTML = '';
     const msg = $('emptyMsg');
     msg.classList.remove('hidden');
-    msg.textContent = `Failed to load decks: ${e.message || e}`;
+    msg.textContent = bi(`단어장 로드 실패: ${e.message || e}`, `Failed to load decks: ${e.message || e}`);
   }
 }
 
@@ -385,7 +385,7 @@ function renderBrowsePage() {
   const slice = browseCache.slice(browseShown, browseShown + PAGE_SIZE);
   browseShown += slice.length;
   for (const d of slice) list.appendChild(deckCard(d));
-  $('deckCount').textContent = `${browseCache.length} decks / 단어장`;
+  $('deckCount').textContent = `${browseCache.length} ${bi('단어장', 'decks')}`;
   $('emptyMsg').classList.toggle('hidden', browseCache.length > 0);
   $('loadMoreBtn').classList.toggle('hidden', browseShown >= browseCache.length);
 }
@@ -399,7 +399,7 @@ function deckCard(d) {
     `<h3>${escapeHtml(d.title)}</h3>` +
     (d.description ? `<p class="desc">${escapeHtml(d.description)}</p>` : '') +
     `<div class="deck-meta">${pair}` +
-    `<span>${d.cardCount ?? 0} words / 단어</span>` +
+    `<span>${d.cardCount ?? 0} ${bi('단어', 'words')}</span>` +
     `<span>${escapeHtml(d.authorName || '')}</span>` +
     `<span>${formatDate(d.createdAt)}</span>` +
     `<span>&#11015; ${d.downloadCount ?? 0}</span></div>`;
@@ -432,11 +432,11 @@ async function loadMine() {
       const del = document.createElement('button');
       del.className = 'btn danger small';
       del.type = 'button';
-      del.textContent = 'Delete / 삭제';
+      del.textContent = bi('삭제', 'Delete');
       del.style.marginTop = '10px';
       del.addEventListener('click', async (e) => {
         e.stopPropagation();
-        if (!confirm('이 단어장을 삭제할까요? / Delete this deck?')) return;
+        if (!confirm(bi('이 단어장을 삭제할까요?', 'Delete this deck?'))) return;
         await deleteDeck(d);
       });
       card.appendChild(del);
@@ -456,7 +456,7 @@ function wireModal() {
   $('mDelete').addEventListener('click', async () => {
     const d = currentDetail;
     if (!d || !user || d.authorUid !== user.uid) return;
-    if (!confirm('이 단어장을 삭제할까요? / Delete this deck?')) return;
+    if (!confirm(bi('이 단어장을 삭제할까요?', 'Delete this deck?'))) return;
     await deleteDeck(d);
     $('detailModal').classList.add('hidden');
   });
@@ -469,8 +469,8 @@ function openDetail(d) {
     ? `${d.sourceLanguage.toUpperCase()} → ${d.targetLanguage.toUpperCase()}` : '';
   $('mMeta').innerHTML =
     `${pair ? `<span class="badge">${escapeHtml(pair)}</span>` : ''}` +
-    `<span>${d.cardCount ?? 0} words / 단어</span>` +
-    `<span>${d.folderCount ?? 0} folders / 폴더</span>` +
+    `<span>${d.cardCount ?? 0} ${bi('단어', 'words')}</span>` +
+    `<span>${d.folderCount ?? 0} ${bi('폴더', 'folders')}</span>` +
     `<span>by ${escapeHtml(d.authorName || '')}</span>` +
     `<span>${formatDate(d.createdAt)}</span>` +
     `<span id="mDlCount">&#11015; ${d.downloadCount ?? 0}</span>`;
@@ -521,7 +521,7 @@ async function reportCurrent() {
     toast('신고하려면 로그인이 필요합니다', 'Sign in required to report', true);
     return;
   }
-  const reason = prompt('신고 사유를 입력하세요 (선택) / Reason (optional):', '');
+  const reason = prompt(bi('신고 사유를 입력하세요 (선택):', 'Reason (optional):'), '');
   if (reason === null) return;
   try {
     await addDoc(reportsCol, {
@@ -549,3 +549,28 @@ async function deleteDeck(d) {
     toast('삭제에 실패했습니다', `Delete failed: ${e.message || e}`, true);
   }
 }
+
+// ---------- language ----------
+function refreshLang() {
+  const ko = isKo();
+  const sortOpts = $('sortSelect').options;
+  if (sortOpts.length >= 2) {
+    sortOpts[0].textContent = ko ? '최신순' : 'Newest';
+    sortOpts[1].textContent = ko ? '다운로드순' : 'Most downloaded';
+  }
+  const signup = authMode === 'signup';
+  $('emailSubmit').textContent = signup ? bi('회원가입', 'Sign up') : bi('로그인', 'Sign in');
+  $('modeToggle').textContent = signup
+    ? bi('계정이 있나요? 로그인', 'Have an account? Sign in')
+    : bi('계정이 없나요? 회원가입', 'Need an account? Sign up');
+  $('description').placeholder = bi('어떤 단어장이인가요?', 'What does this deck cover?');
+  renderAuthBar();
+  refreshUploadHint();
+  if (browseCache.length) {
+    browseShown = 0;
+    sortBrowseAndRender();
+  }
+  loadMine();
+}
+document.addEventListener('camdic4u:lang', refreshLang);
+refreshLang();
